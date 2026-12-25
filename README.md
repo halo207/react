@@ -1,12 +1,21 @@
-# Letters Social Mini
+# Letters Social Mini 4.0
 
 Ứng dụng bảng tin mini được xây dựng với React và Vite để thực hành
 Component, Props, State, `map()`, `useEffect` và form Controlled/Uncontrolled.
+Phiên bản 4.0 bổ sung kết nối REST API bằng `fetch`, `useEffect`, GET/POST,
+Loading/Error và nút tải lại dữ liệu.
+
+Giao diện bảng tin có tìm kiếm, lọc chủ đề, bài đã thích và bài đã lưu; biểu mẫu
+đăng nhập/đăng ký hiện là bản demo chạy trong phiên trình duyệt. Dự án chưa có
+máy chủ xác thực, vì vậy không dùng mật khẩu thật hoặc xem đây là xác thực an toàn.
 
 ## Chức năng
 
 - Hiển thị 5 bài viết mẫu.
+- Tải bài viết từ JSONPlaceholder và gửi bài mới bằng REST API.
 - Thích bài viết, cập nhật số lượt thích và hiển thị hiệu ứng trái tim.
+- Tìm kiếm bài viết, lọc theo chủ đề/trạng thái thích và lưu bài viết trong phiên.
+- Đăng ký, đăng nhập và đăng xuất tài khoản demo trong phiên hiện tại.
 - Ẩn hoặc hiện bảng tin.
 - Đăng bài mới với xác thực và làm sạch dữ liệu đầu vào.
 - Gửi góp ý nhanh bằng `useRef`.

@@ -29,13 +29,13 @@ function validateForm(author, content) {
   return nextErrors
 }
 
-function CreatePostForm({ onAddPost }) {
+function CreatePostForm({ onAddPost, sending = false }) {
   const [author, setAuthor] = useState('')
-  const [topic, setTopic] = useState('React')
+  const [topic, setTopic] = useState('Học tập')
   const [content, setContent] = useState('')
   const [errors, setErrors] = useState({})
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
 
     const cleanAuthor = sanitizeText(author)
@@ -47,9 +47,18 @@ function CreatePostForm({ onAddPost }) {
       return
     }
 
-    onAddPost({ author: cleanAuthor, topic, content: cleanContent })
+    const submitted = await onAddPost({
+      author: cleanAuthor,
+      topic,
+      content: cleanContent,
+    })
+
+    if (!submitted) {
+      return
+    }
+
     setAuthor('')
-    setTopic('React')
+    setTopic('Học tập')
     setContent('')
     setErrors({})
   }
@@ -91,10 +100,9 @@ function CreatePostForm({ onAddPost }) {
             value={topic}
             onChange={(event) => setTopic(event.target.value)}
           >
-            <option value="React">React</option>
-            <option value="JavaScript">JavaScript</option>
-            <option value="UI/UX">UI/UX</option>
-            <option value="Chia sẻ học tập">Chia sẻ học tập</option>
+            <option value="Học tập">Học tập</option>
+            <option value="Công nghệ">Công nghệ</option>
+            <option value="Chia sẻ">Chia sẻ</option>
           </select>
         </div>
 
@@ -126,7 +134,9 @@ function CreatePostForm({ onAddPost }) {
           )}
         </div>
 
-        <button type="submit">Đăng bài</button>
+        <button type="submit" disabled={sending}>
+          {sending ? 'Đang gửi...' : 'Đăng bài'}
+        </button>
       </form>
     </section>
   )

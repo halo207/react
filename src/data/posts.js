@@ -5,6 +5,8 @@ export const initialPosts = [
     time: '08:30',
     content: 'Hôm nay bắt đầu học React!',
     likes: 4,
+    liked: false,
+    topic: 'Học tập',
   },
   {
     id: 2,
@@ -12,13 +14,17 @@ export const initialPosts = [
     time: '09:15',
     content: 'Mình vừa tạo Component đầu tiên.',
     likes: 7,
+    liked: false,
+    topic: 'Công nghệ',
   },
   {
     id: 3,
     author: 'Lê Hoài Nam',
     time: '10:00',
-    content: 'Props giúp tái sử dụng giao diện.',
+    content: 'Props giúp tái sử dụng giao diện. Mình đã thử truyền dữ liệu từ component cha xuống component con và nhận thấy cách chia nhỏ giao diện thành các phần có thể tái sử dụng thực sự giúp dự án dễ quản lý hơn.',
     likes: 2,
+    liked: false,
+    topic: 'Công nghệ',
   },
   {
     id: 4,
@@ -26,6 +32,8 @@ export const initialPosts = [
     time: '11:20',
     content: 'State thay đổi, giao diện cập nhật.',
     likes: 9,
+    liked: false,
+    topic: 'Học tập',
   },
   {
     id: 5,
@@ -33,5 +41,7 @@ export const initialPosts = [
     time: '13:45',
     content: 'Cùng xây dựng Letters Social Mini!',
     likes: 3,
+    liked: false,
+    topic: 'Chia sẻ',
   },
 ]
