@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-function AuthDialog({ onClose, onLogin, onSignup }) {
+function AuthDialog({ onClose, onLogin, onSignup, required = false }) {
   const [mode, setMode] = useState('login')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -35,9 +35,9 @@ function AuthDialog({ onClose, onLogin, onSignup }) {
 
   return (
     <div
-      className="auth-backdrop"
+      className={`auth-backdrop${required ? ' auth-page' : ''}`}
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget) {
+        if (!required && event.target === event.currentTarget) {
           onClose()
         }
       }}
@@ -48,14 +48,16 @@ function AuthDialog({ onClose, onLogin, onSignup }) {
         aria-modal="true"
         aria-labelledby="auth-title"
       >
-        <button
-          className="auth-close"
-          type="button"
-          aria-label="Đóng"
-          onClick={onClose}
-        >
-          ×
-        </button>
+        {!required && (
+          <button
+            className="auth-close"
+            type="button"
+            aria-label="Đóng"
+            onClick={onClose}
+          >
+            ×
+          </button>
+        )}
         <span className="auth-mark" aria-hidden="true">L</span>
         <p className="auth-eyebrow">LETTERS SOCIAL MINI</p>
         <h2 id="auth-title">{isSignup ? 'Tạo tài khoản mới' : 'Chào mừng trở lại'}</h2>
@@ -132,7 +134,7 @@ function AuthDialog({ onClose, onLogin, onSignup }) {
           </button>
         </form>
         <p className="auth-note">
-          Tài khoản demo chỉ tồn tại trong phiên đang mở; ứng dụng chưa kết nối máy chủ xác thực.
+          Bản demo chỉ lưu tài khoản tạm trong bộ nhớ trang; chưa kết nối máy chủ xác thực.
         </p>
       </section>
     </div>

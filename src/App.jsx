@@ -112,6 +112,11 @@ function App() {
     return true
   }
 
+  function handleLogout() {
+    setCurrentUser(null)
+    setShowAuth(false)
+  }
+
   const normalizedQuery = searchQuery.trim().toLocaleLowerCase('vi')
   const filteredPosts = posts.filter((post) => {
     const matchesTopic =
@@ -194,12 +199,23 @@ function App() {
     String(post.id).startsWith('api-'),
   ).length
 
+  if (!currentUser) {
+    return (
+      <AuthDialog
+        required
+        onClose={() => {}}
+        onLogin={handleLogin}
+        onSignup={handleSignup}
+      />
+    )
+  }
+
   return (
     <>
       <Header
         currentUser={currentUser}
         onOpenAuth={() => setShowAuth(true)}
-        onLogout={() => setCurrentUser(null)}
+        onLogout={handleLogout}
         searchQuery={searchQuery}
         onSearch={setSearchQuery}
       />
@@ -246,18 +262,6 @@ function App() {
               <span aria-hidden="true">⚙</span> Cài đặt
             </button>
           </nav>
-          <section className="profile-card">
-            <div className="profile-cover" />
-            <div className="profile-avatar">
-              {currentUser ? currentUser.name.charAt(0).toUpperCase() : 'U'}
-            </div>
-            <h2>{currentUser?.name || 'Trường học UDW'}</h2>
-            <p>{currentUser ? 'Thành viên lớp học' : 'Ứng dụng Web • 5 tiết'}</p>
-            <div className="profile-stats">
-              <span><strong>{posts.length}</strong><small>Bài viết</small></span>
-              <span><strong>{savedPostIds.length}</strong><small>Đã lưu</small></span>
-            </div>
-          </section>
         </aside>
 
         <section className="feed-column">
@@ -437,6 +441,7 @@ function App() {
       <Footer />
       {showAuth && (
         <AuthDialog
+          required={false}
           onClose={() => setShowAuth(false)}
           onLogin={handleLogin}
           onSignup={handleSignup}

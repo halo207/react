@@ -5,9 +5,11 @@ Component, Props, State, `map()`, `useEffect` và form Controlled/Uncontrolled.
 Phiên bản 4.0 bổ sung kết nối REST API bằng `fetch`, `useEffect`, GET/POST,
 Loading/Error và nút tải lại dữ liệu.
 
-Giao diện bảng tin có tìm kiếm, lọc chủ đề, bài đã thích và bài đã lưu; biểu mẫu
-đăng nhập/đăng ký hiện là bản demo chạy trong phiên trình duyệt. Dự án chưa có
-máy chủ xác thực, vì vậy không dùng mật khẩu thật hoặc xem đây là xác thực an toàn.
+Khi mở ứng dụng, người dùng sẽ đăng nhập hoặc đăng ký trước khi vào bảng tin.
+Đăng nhập/đăng ký hiện là bản demo phía trình duyệt; dự án chưa có máy chủ xác
+thực, vì vậy không dùng mật khẩu thật hoặc xem đây là xác thực an toàn.
+
+Giao diện bảng tin có tìm kiếm, lọc chủ đề, bài đã thích và bài đã lưu.
 
 ## Chức năng
 
