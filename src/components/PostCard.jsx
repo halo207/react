@@ -33,6 +33,12 @@ function PostCard({ post, onLike, saved, onSave }) {
           {expanded ? 'Thu gọn' : 'Xem thêm'}
         </button>
       )}
+      {post.location && (
+        <p className="post-location">
+          📍 Có vị trí đính kèm ({post.location.lat.toFixed(5)},{' '}
+          {post.location.lng.toFixed(5)})
+        </p>
+      )}
       <div className="post-actions">
         <span>{post.likes} lượt thích</span>
         <div className="post-action-buttons">

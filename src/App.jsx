@@ -1,16 +1,27 @@
 import { useEffect, useState } from 'react'
+import './App.css'
 import AuthDialog from './components/AuthDialog'
 import CreatePostForm from './components/CreatePostForm'
 import Footer from './components/Footer'
 import Header from './components/Header'
+import MapView from './components/MapView'
 import NewsFeed from './components/NewsFeed'
 import { initialPosts } from './data/posts'
 import { getPosts, sendPost } from './services/postService'
+
+function getInitials(name) {
+  const parts = String(name || '').trim().split(/\s+/).filter(Boolean)
+  if (parts.length >= 2) {
+    return `${parts[parts.length - 2][0]}${parts[parts.length - 1][0]}`.toUpperCase()
+  }
+  return (parts[0]?.slice(0, 2) || 'U').toUpperCase()
+}
 
 function App() {
   const [posts, setPosts] = useState(initialPosts)
   const [showFeed, setShowFeed] = useState(true)
   const [showForm, setShowForm] = useState(false)
+  const [activeNav, setActiveNav] = useState('feed')
   const [selectedTopic, setSelectedTopic] = useState('Tất cả')
   const [likedOnly, setLikedOnly] = useState(false)
   const [savedOnly, setSavedOnly] = useState(false)
@@ -24,6 +35,9 @@ function App() {
   const [error, setError] = useState('')
   const [sending, setSending] = useState(false)
   const [sendError, setSendError] = useState('')
+  const [showMap, setShowMap] = useState(false)
+  const [selectedLocation, setSelectedLocation] = useState(null)
+  const [attachLocation, setAttachLocation] = useState(false)
 
   async function handleAddPost(newPostData) {
     try {
@@ -38,6 +52,9 @@ function App() {
       const newPost = {
         id: `local-${Date.now()}`,
         ...newPostData,
+        ...(attachLocation && selectedLocation
+          ? { location: selectedLocation }
+          : {}),
         time,
         likes: 0,
         liked: false,
@@ -50,6 +67,7 @@ function App() {
       setLikedOnly(false)
       setSavedOnly(false)
       setSearchQuery('')
+      setAttachLocation(false)
       return true
     } catch (err) {
       setSendError(err.message)
@@ -223,43 +241,94 @@ function App() {
         <aside className="left-sidebar">
           <nav className="quick-links" aria-label="Điều hướng chính">
             <button
-              className={!savedOnly ? 'active' : ''}
+              className={activeNav === 'feed' && !savedOnly ? 'active' : ''}
               type="button"
               onClick={() => {
+                setActiveNav('feed')
                 setSavedOnly(false)
                 setShowFeed(true)
               }}
             >
-              <span aria-hidden="true">⌂</span> Bảng tin
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1v-9.5Z" />
+              </svg>
+              <span>Bảng tin</span>
             </button>
             <button
+              className={activeNav === 'explore' ? 'active' : ''}
               type="button"
               onClick={() => {
+                setActiveNav('explore')
                 resetFilters()
                 setShowFeed(true)
               }}
             >
-              <span aria-hidden="true">◉</span> Khám phá
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <polygon points="15.5 8.5 13.8 13.8 8.5 15.5 10.2 10.2 15.5 8.5" />
+              </svg>
+              <span>Khám phá</span>
             </button>
             <button
               className={savedOnly ? 'active' : ''}
               type="button"
               aria-pressed={savedOnly}
               onClick={() => {
+                setActiveNav('saved')
                 setSavedOnly(true)
                 setShowFeed(true)
               }}
             >
-              <span aria-hidden="true">♧</span> Đã lưu
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 4h12a1 1 0 0 1 1 1v16l-7-4-7 4V5a1 1 0 0 1 1-1Z" />
+              </svg>
+              <span>Đã lưu</span>
+              {savedPostIds.length > 0 && (
+                <span className="nav-badge">{savedPostIds.length}</span>
+              )}
             </button>
-            <button type="button" onClick={() => setShowAuth(true)}>
-              <span aria-hidden="true">♙</span> Cá nhân
+            <button
+              className={activeNav === 'profile' ? 'active' : ''}
+              type="button"
+              onClick={() => {
+                setActiveNav('profile')
+                setShowAuth(true)
+              }}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="8" r="4" />
+                <path d="M4 20a8 8 0 0 1 16 0" />
+              </svg>
+              <span>Cá nhân</span>
             </button>
-            <button type="button" onClick={() => setShowAuth(true)}>
-              <span aria-hidden="true">♧</span> Thông báo
+            <button
+              className={activeNav === 'notifications' ? 'active' : ''}
+              type="button"
+              onClick={() => {
+                setActiveNav('notifications')
+                setShowAuth(true)
+              }}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9Z" />
+                <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+              </svg>
+              <span>Thông báo</span>
+              <span className="nav-badge">3</span>
             </button>
-            <button type="button" onClick={() => setShowAuth(true)}>
-              <span aria-hidden="true">⚙</span> Cài đặt
+            <button
+              className={activeNav === 'settings' ? 'active' : ''}
+              type="button"
+              onClick={() => {
+                setActiveNav('settings')
+                setShowAuth(true)
+              }}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="3" />
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+              </svg>
+              <span>Cài đặt</span>
             </button>
           </nav>
         </aside>
@@ -319,14 +388,25 @@ function App() {
 
           <div className="feed-heading">
             <h2>{savedOnly ? 'Bài viết đã lưu' : 'Bảng tin'}</h2>
-            <button
-              className="text-button"
-              type="button"
-              onClick={() => setShowFeed((isVisible) => !isVisible)}
-              aria-expanded={showFeed}
-            >
-              {showFeed ? 'Ẩn bảng tin' : 'Hiện bảng tin'}
-            </button>
+            <div>
+              <button
+                className="text-button"
+                type="button"
+                onClick={() => setShowMap((v) => !v)}
+                aria-expanded={showMap}
+                style={{ marginRight: '12px' }}
+              >
+                {showMap ? 'Ẩn bản đồ' : 'Hiện bản đồ'}
+              </button>
+              <button
+                className="text-button"
+                type="button"
+                onClick={() => setShowFeed((isVisible) => !isVisible)}
+                aria-expanded={showFeed}
+              >
+                {showFeed ? 'Ẩn bảng tin' : 'Hiện bảng tin'}
+              </button>
+            </div>
           </div>
 
           <div className="feed-toolbar">
@@ -371,6 +451,35 @@ function App() {
             </div>
           </div>
 
+          {showMap && (
+            <section className="map-panel">
+              <h2>Bản đồ cộng đồng Letters Social Mini</h2>
+              <MapView onLocationChange={setSelectedLocation} />
+              {selectedLocation ? (
+                <div className="map-selected-info">
+                  <p>
+                    Đã chọn: {selectedLocation.lat.toFixed(5)},{' '}
+                    {selectedLocation.lng.toFixed(5)}
+                  </p>
+                  <button
+                    type="button"
+                    className="use-location-button"
+                    onClick={() => {
+                      setAttachLocation(true)
+                      setShowForm(true)
+                    }}
+                  >
+                    {attachLocation
+                      ? '✓ Đã gắn vị trí cho bài đăng'
+                      : 'Sử dụng vị trí này cho bài đăng'}
+                  </button>
+                </div>
+              ) : (
+                <p>Nhấn vào bản đồ để chọn vị trí.</p>
+              )}
+            </section>
+          )}
+
           {loading && (
             <p className="api-status" role="status">Đang tải bài viết từ API...</p>
           )}
@@ -395,10 +504,10 @@ function App() {
         <aside className="right-sidebar">
           <section className="side-card featured-card">
             <h2><span aria-hidden="true">↗</span> Nổi bật</h2>
-            {featuredPosts.map((post) => (
+            {featuredPosts.map((post, index) => (
               <div className="featured-person" key={post.id}>
-                <span className="featured-avatar">
-                  {post.author.charAt(0).toUpperCase()}
+                <span className={`featured-avatar avatar-tone-${index % 3}`}>
+                  {getInitials(post.author)}
                 </span>
                 <span>
                   <strong>{post.author}</strong>
@@ -431,10 +540,36 @@ function App() {
               ))}
             </div>
           </section>
-          <section className="side-card tips-card">
-            <h2>Mẹo học React</h2>
-            <p>Hãy sử dụng Conditional Rendering để giao diện phản hồi chính xác với state hiện tại.</p>
-            <small>{apiPostCount} bài viết được tải từ API</small>
+          <section className="side-card highlights-card">
+            <h2>Điểm nổi bật</h2>
+            <p className="highlight-legend">
+              <span>Đỏ · Bài thực hành</span>
+              <span>Tím · Phần mở rộng</span>
+            </p>
+            <ol className="highlight-list">
+              <li>
+                <span className="highlight-badge is-red">1</span>
+                <div>
+                  <strong>Tạo bài viết</strong>
+                  <small>Ẩn và hiện biểu mẫu bằng state.</small>
+                </div>
+              </li>
+              <li>
+                <span className="highlight-badge is-red">2</span>
+                <div>
+                  <strong>Bộ lọc kết hợp</strong>
+                  <small>Lọc theo chủ đề và trạng thái đã thích.</small>
+                </div>
+              </li>
+              <li>
+                <span className="highlight-badge is-purple">3</span>
+                <div>
+                  <strong>Bộ đếm X/Y</strong>
+                  <small>Cập nhật số bài hiển thị sau khi lọc.</small>
+                </div>
+              </li>
+            </ol>
+            <small className="api-summary">{apiPostCount} bài viết được tải từ API</small>
           </section>
         </aside>
       </main>

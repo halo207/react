@@ -6,7 +6,7 @@ function Header({ currentUser, onOpenAuth, onLogout, searchQuery, onSearch }) {
           <span className="brand-mark">L</span>
           <div>
             <strong>Letters Social</strong>
-            <small>Bảng tin lớp Ứng dụng Web</small>
+            <small>Không gian chia sẻ &amp; bản đồ</small>
           </div>
         </div>
         <label className="header-search" htmlFor="header-search">
