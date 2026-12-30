@@ -8,7 +8,7 @@ const HCM = [106.7009, 10.7769]; // [longitude, latitude]
 
 async function fetchGeneralArea(lng, lat, token) {
   try {
-    const url = `https://api.mapbox.com/geocoding/v5/mapbox.places/${lng},${lat}.json?types=district,place,region&language=vi&access_token=${token}`;
+    const url = `https://api.mapbox.com/geocoding/v5/mapbox.places/${lng},${lat}.json?types=locality,district,place,region&language=vi&access_token=${token}`;
     const response = await fetch(url);
     if (!response.ok) return 'Khu vực chung';
     const data = await response.json();
