@@ -1,4 +1,4 @@
-function Header({ currentUser, onOpenAuth, onLogout, searchQuery, onSearch }) {
+function Header({ searchQuery, onSearch }) {
   return (
     <header className="header">
       <div className="header-inner">
@@ -24,11 +24,10 @@ function Header({ currentUser, onOpenAuth, onLogout, searchQuery, onSearch }) {
         <button
           className="profile-button"
           type="button"
-          aria-label={currentUser ? `Đăng xuất ${currentUser.name}` : 'Đăng nhập'}
-          onClick={currentUser ? onLogout : onOpenAuth}
+          aria-label="Tài khoản của tôi"
         >
-          <span>{currentUser ? currentUser.name.charAt(0).toUpperCase() : 'U'}</span>
-          <small>{currentUser ? 'Đăng xuất' : 'Đăng nhập'}</small>
+          <span>U</span>
+          <small>Tài khoản</small>
         </button>
       </div>
     </header>

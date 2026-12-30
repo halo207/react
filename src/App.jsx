@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import './App.css'
-import AuthDialog from './components/AuthDialog'
 import CreatePostForm from './components/CreatePostForm'
 import Footer from './components/Footer'
 import Header from './components/Header'
@@ -27,9 +26,6 @@ function App() {
   const [savedOnly, setSavedOnly] = useState(false)
   const [savedPostIds, setSavedPostIds] = useState([])
   const [searchQuery, setSearchQuery] = useState('')
-  const [currentUser, setCurrentUser] = useState(null)
-  const [accounts, setAccounts] = useState([])
-  const [showAuth, setShowAuth] = useState(false)
   const [loading, setLoading] = useState(true)
   const [reloadLoading, setReloadLoading] = useState(false)
   const [error, setError] = useState('')
@@ -104,35 +100,6 @@ function App() {
     setLikedOnly(false)
     setSavedOnly(false)
     setSearchQuery('')
-  }
-
-  function handleLogin({ email, password }) {
-    const account = accounts.find(
-      (item) => item.email === email && item.password === password,
-    )
-
-    if (!account) {
-      return 'Email hoặc mật khẩu chưa đúng. Tài khoản demo chỉ tồn tại trong phiên này.'
-    }
-
-    setCurrentUser({ name: account.name, email: account.email })
-    return true
-  }
-
-  function handleSignup({ name, email, password }) {
-    if (accounts.some((account) => account.email === email)) {
-      return 'Email này đã được đăng ký trong phiên hiện tại.'
-    }
-
-    const account = { name, email, password }
-    setAccounts((previousAccounts) => [...previousAccounts, account])
-    setCurrentUser({ name, email })
-    return true
-  }
-
-  function handleLogout() {
-    setCurrentUser(null)
-    setShowAuth(false)
   }
 
   const normalizedQuery = searchQuery.trim().toLocaleLowerCase('vi')
@@ -217,23 +184,9 @@ function App() {
     String(post.id).startsWith('api-'),
   ).length
 
-  if (!currentUser) {
-    return (
-      <AuthDialog
-        required
-        onClose={() => {}}
-        onLogin={handleLogin}
-        onSignup={handleSignup}
-      />
-    )
-  }
-
   return (
     <>
       <Header
-        currentUser={currentUser}
-        onOpenAuth={() => setShowAuth(true)}
-        onLogout={handleLogout}
         searchQuery={searchQuery}
         onSearch={setSearchQuery}
       />
@@ -290,10 +243,7 @@ function App() {
             <button
               className={activeNav === 'profile' ? 'active' : ''}
               type="button"
-              onClick={() => {
-                setActiveNav('profile')
-                setShowAuth(true)
-              }}
+              onClick={() => setActiveNav('profile')}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <circle cx="12" cy="8" r="4" />
@@ -304,10 +254,7 @@ function App() {
             <button
               className={activeNav === 'notifications' ? 'active' : ''}
               type="button"
-              onClick={() => {
-                setActiveNav('notifications')
-                setShowAuth(true)
-              }}
+              onClick={() => setActiveNav('notifications')}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9Z" />
@@ -319,10 +266,7 @@ function App() {
             <button
               className={activeNav === 'settings' ? 'active' : ''}
               type="button"
-              onClick={() => {
-                setActiveNav('settings')
-                setShowAuth(true)
-              }}
+              onClick={() => setActiveNav('settings')}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <circle cx="12" cy="12" r="3" />
@@ -362,9 +306,7 @@ function App() {
           {showForm && (
             <div className="composer-card">
               <div className="composer-row">
-                <div className="composer-avatar">
-                  {currentUser ? currentUser.name.charAt(0).toUpperCase() : 'U'}
-                </div>
+                <div className="composer-avatar">U</div>
                 <button
                   className="composer-prompt"
                   type="button"
@@ -574,14 +516,6 @@ function App() {
         </aside>
       </main>
       <Footer />
-      {showAuth && (
-        <AuthDialog
-          required={false}
-          onClose={() => setShowAuth(false)}
-          onLogin={handleLogin}
-          onSignup={handleSignup}
-        />
-      )}
     </>
   )
 }
