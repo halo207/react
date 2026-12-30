@@ -31,7 +31,7 @@ function App() {
   const [error, setError] = useState('')
   const [sending, setSending] = useState(false)
   const [sendError, setSendError] = useState('')
-  const [showMap, setShowMap] = useState(false)
+  const [showMap, setShowMap] = useState(true)
   const [selectedLocation, setSelectedLocation] = useState(null)
   const [attachLocation, setAttachLocation] = useState(false)
 
@@ -393,6 +393,26 @@ function App() {
             </div>
           </div>
 
+          {loading && (
+            <p className="api-status" role="status">Đang tải bài viết từ API...</p>
+          )}
+          {reloadLoading && (
+            <p className="api-status" role="status">Đang tải lại dữ liệu API...</p>
+          )}
+          {error && (
+            <p className="api-status api-error" role="alert">
+              {error}. Đang dùng dữ liệu mẫu.
+            </p>
+          )}
+          {showFeed && (
+            <NewsFeed
+              posts={filteredPosts}
+              onLike={handleLike}
+              savedPostIds={savedPostIds}
+              onSave={handleSave}
+            />
+          )}
+
           {showMap && (
             <section className="map-panel">
               <h2>Bản đồ cộng đồng</h2>
@@ -423,26 +443,6 @@ function App() {
                 <p>Nhấn vào bản đồ để chọn vị trí.</p>
               )}
             </section>
-          )}
-
-          {loading && (
-            <p className="api-status" role="status">Đang tải bài viết từ API...</p>
-          )}
-          {reloadLoading && (
-            <p className="api-status" role="status">Đang tải lại dữ liệu API...</p>
-          )}
-          {error && (
-            <p className="api-status api-error" role="alert">
-              {error}. Đang dùng dữ liệu mẫu.
-            </p>
-          )}
-          {showFeed && (
-            <NewsFeed
-              posts={filteredPosts}
-              onLike={handleLike}
-              savedPostIds={savedPostIds}
-              onSave={handleSave}
-            />
           )}
         </section>
 
