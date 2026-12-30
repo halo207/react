@@ -35,8 +35,8 @@ function PostCard({ post, onLike, saved, onSave }) {
       )}
       {post.location && (
         <p className="post-location">
-          📍 Có vị trí đính kèm ({post.location.lat.toFixed(5)},{' '}
-          {post.location.lng.toFixed(5)})
+          📍 Có vị trí đính kèm
+          {post.location.label ? ` · ${post.location.label}` : ''}
         </p>
       )}
       <div className="post-actions">

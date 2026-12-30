@@ -6,6 +6,24 @@ import '@mapbox/mapbox-gl-geocoder/dist/mapbox-gl-geocoder.css';
 
 const HCM = [106.7009, 10.7769]; // [longitude, latitude]
 
+async function fetchGeneralArea(lng, lat, token) {
+  try {
+    const url = `https://api.mapbox.com/geocoding/v5/mapbox.places/${lng},${lat}.json?types=district,place,region&language=vi&access_token=${token}`;
+    const response = await fetch(url);
+    if (!response.ok) return 'Khu vực chung';
+    const data = await response.json();
+    const rawName = data.features?.[0]?.place_name;
+    if (!rawName) return 'Khu vực chung';
+    const parts = rawName
+      .split(',')
+      .map((part) => part.trim())
+      .filter((part) => part && part !== 'Việt Nam' && part !== 'Vietnam');
+    return parts.slice(0, 2).join(', ') || 'Khu vực chung';
+  } catch {
+    return 'Khu vực chung';
+  }
+}
+
 function MapView({ onLocationChange }) {
   const containerRef = useRef(null);
   const mapRef = useRef(null);
@@ -35,6 +53,14 @@ function MapView({ onLocationChange }) {
       .addTo(map);
     markerRef.current = marker;
 
+    function updateLocation(lng, lat) {
+      marker.setLngLat([lng, lat]);
+      callbackRef.current?.({ lng, lat, label: 'Khu vực chung' });
+      fetchGeneralArea(lng, lat, token).then((label) => {
+        callbackRef.current?.({ lng, lat, label });
+      });
+    }
+
     const geocoder = new MapboxGeocoder({
       accessToken: token,
       mapboxgl,
@@ -51,19 +77,16 @@ function MapView({ onLocationChange }) {
     map.addControl(geolocate, 'top-right');
     geolocate.on('geolocate', (event) => {
       const { longitude: lng, latitude: lat } = event.coords;
-      marker.setLngLat([lng, lat]);
-      callbackRef.current?.({ lng, lat });
+      updateLocation(lng, lat);
     });
     geocoder.on('result', (event) => {
       const [lng, lat] = event.result.center;
-      marker.setLngLat([lng, lat]);
-      callbackRef.current?.({ lng, lat });
+      updateLocation(lng, lat);
     });
 
     function selectPoint(event) {
       const { lng, lat } = event.lngLat;
-      marker.setLngLat([lng, lat]);
-      callbackRef.current?.({ lng, lat });
+      updateLocation(lng, lat);
     }
     map.on('click', selectPoint);
 

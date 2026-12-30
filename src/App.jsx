@@ -423,8 +423,8 @@ function App() {
               {selectedLocation ? (
                 <div className="map-selected-info">
                   <p>
-                    Đã chọn: {selectedLocation.lat.toFixed(5)},{' '}
-                    {selectedLocation.lng.toFixed(5)}
+                    Khu vực đã chọn:{' '}
+                    {selectedLocation.label || 'Khu vực chung'}
                   </p>
                   <button
                     type="button"
