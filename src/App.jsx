@@ -395,7 +395,10 @@ function App() {
 
           {showMap && (
             <section className="map-panel">
-              <h2>Bản đồ cộng đồng Letters Social Mini</h2>
+              <h2>Bản đồ cộng đồng</h2>
+              <p className="map-subtitle">
+                Tìm địa điểm hoặc nhấn lên bản đồ để chọn vị trí.
+              </p>
               <MapView onLocationChange={setSelectedLocation} />
               {selectedLocation ? (
                 <div className="map-selected-info">

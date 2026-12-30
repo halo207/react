@@ -39,9 +39,21 @@ function MapView({ onLocationChange }) {
       accessToken: token,
       mapboxgl,
       marker: false,
-      placeholder: 'Tìm địa điểm...',
+      placeholder: 'Tìm địa chỉ, địa điểm ...',
     });
     map.addControl(geocoder, 'top-left');
+
+    const geolocate = new mapboxgl.GeolocateControl({
+      positionOptions: { enableHighAccuracy: true },
+      trackUserLocation: true,
+      showUserHeading: true,
+    });
+    map.addControl(geolocate, 'top-right');
+    geolocate.on('geolocate', (event) => {
+      const { longitude: lng, latitude: lat } = event.coords;
+      marker.setLngLat([lng, lat]);
+      callbackRef.current?.({ lng, lat });
+    });
     geocoder.on('result', (event) => {
       const [lng, lat] = event.result.center;
       marker.setLngLat([lng, lat]);
